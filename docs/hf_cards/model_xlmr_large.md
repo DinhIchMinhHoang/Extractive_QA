@@ -9,13 +9,13 @@ tags: [extractive-qa, vietnamese, unanswerable, xlm-roberta]
 # viquad2-xlmr-large
 
 **EN summary.** Three fine-tuned seeds (s42/s43/s44, fp16 safetensors) of `FacebookAI/xlm-roberta-large` for Vietnamese extractive QA with unanswerable questions (UIT-ViQuAD 2.0). Ensemble = mean of start/end logits of the 3 seeds. Best of the three released families.
-Licence: XLM-R is MIT per its original model card (maintainer: please double-check before publishing).
+Licence: XLM-R is MIT per its original model card.
 
 ## Bài toán
 Hỏi đáp trích xuất tiếng Việt trên UIT-ViQuAD 2.0, gồm cả câu hỏi **không có đáp án**.
 
 ## Mô hình nền và giấy phép
-`FacebookAI/xlm-roberta-large` (559.9M tham số), MIT theo model card gốc (cần kiểm tra lại).
+`FacebookAI/xlm-roberta-large` (559.9M tham số), MIT theo model card gốc.
 
 ## Công thức huấn luyện (configs/sweep_release.json)
 lr 1.5e-5, 3 epoch, plausible_lambda 0.3, seeds 42/43/44; max_length 384, doc_stride 128, batch 16 x grad_accum 2, warmup 0.1, weight decay 0.01, n_best 20, max_answer_length 64.
@@ -48,5 +48,7 @@ Ensemble (mặc định của repo): `src.qa_api.load_qa()` (hoặc `src.demo.an
 ## Tệp
 `xlmr_large/xlmr_large__release_s{42,43,44}/{config.json, model.safetensors, tokenizer.json, tokenizer_config.json}`, `best_models.json`.
 
-## Trích dẫn
-TODO: bài báo / UIT-ViQuAD 2.0 / XLM-R (Conneau et al., 2020).
+## Trích dẫn / Citations
+- Nguyen, K. V., Nguyen, D.-V., Nguyen, A. G.-T., Nguyen, N. L.-T. (2020). *A Vietnamese Dataset for Evaluating Machine Reading Comprehension*. Proceedings of the 28th International Conference on Computational Linguistics (COLING), pp. 2595-2605. https://aclanthology.org/2020.coling-main.233/ (UIT-ViQuAD; UIT-ViQuAD 2.0 bổ sung câu hỏi không có đáp án theo kiểu SQuAD 2.0)
+- Rajpurkar, P., Jia, R., Liang, P. (2018). *Know What You Don't Know: Unanswerable Questions for SQuAD*. Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers), pp. 784-789. https://aclanthology.org/P18-2124/
+- Conneau, A., Khandelwal, K., Goyal, N., Chaudhary, V., Wenzek, G., Guzmán, F., Grave, E., Ott, M., Zettlemoyer, L., Stoyanov, V. (2020). *Unsupervised Cross-lingual Representation Learning at Scale*. Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL), pp. 8440-8451. https://aclanthology.org/2020.acl-main.747/

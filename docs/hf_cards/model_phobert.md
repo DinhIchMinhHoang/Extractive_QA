@@ -42,5 +42,7 @@ Ensemble: `src.demo.answer_ensemble` với s42+s43, ngưỡng -1.5.
 ## Tệp
 `phobert/phobert__release_s{42,43,44,45}/{config.json, model.safetensors, tokenizer.json, tokenizer_config.json}`, `best_models.json`.
 
-## Trích dẫn
-TODO: bài báo / UIT-ViQuAD 2.0 / PhoBERT (Nguyen & Nguyen, 2020).
+## Trích dẫn / Citations
+- Nguyen, K. V., Nguyen, D.-V., Nguyen, A. G.-T., Nguyen, N. L.-T. (2020). *A Vietnamese Dataset for Evaluating Machine Reading Comprehension*. Proceedings of the 28th International Conference on Computational Linguistics (COLING), pp. 2595-2605. https://aclanthology.org/2020.coling-main.233/ (UIT-ViQuAD; UIT-ViQuAD 2.0 bổ sung câu hỏi không có đáp án theo kiểu SQuAD 2.0)
+- Rajpurkar, P., Jia, R., Liang, P. (2018). *Know What You Don't Know: Unanswerable Questions for SQuAD*. Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers), pp. 784-789. https://aclanthology.org/P18-2124/
+- Nguyen, D. Q., Nguyen, A. T. (2020). *PhoBERT: Pre-trained language models for Vietnamese*. Findings of the Association for Computational Linguistics: EMNLP 2020, pp. 1037-1042. https://aclanthology.org/2020.findings-emnlp.92/

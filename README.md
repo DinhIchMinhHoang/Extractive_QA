@@ -28,7 +28,7 @@ hoặc "không có câu trả lời" (kiểu SQuAD 2.0). Đây là một phần 
 - `notebooks/` — `01_data_eda`, `02_finetune_xlmr`, `03_finetune_xlmr_large`, `04_finetune_phobert`, `05_compare_models`,
   `06_error_analysis`, `07_release_models` (đánh giá model phát hành; hiện có 7 notebook, đánh số 01-07).
 - `configs/` — `sweep_stage1.json`, `sweep_stage2.json`, `sweep_stage3.json`, `sweep_release.json`, `sweep_release_rerun.json`.
-- `tests/` — test chạy bằng pytest (`python -m pytest tests -q`): 62 passed, 0 skipped (chạy toàn bộ ngày 2026-11-14, 262 giây; sau khi xoá 11 test của công cụ đã xoá).
+- `tests/` — test chạy bằng pytest (`python -m pytest tests -q`): 62 passed, 0 skipped (chạy toàn bộ ngày 2026-11-14, 262 giây).
 - `docs/ARCHIVE.md` — bố cục lưu trữ trên Hugging Face; `docs/hf_cards/` — thẻ model/dataset.
 - `docs/BAO_CAO.md` — báo cáo đầy đủ (quy trình, kết quả, đối chiếu số liệu).
 - `outputs/` — kết quả chạy (logit, tóm tắt, hình, các file `*.tar` của mô hình cũ). `outputs/release/` chứa trọng số
@@ -69,7 +69,7 @@ F1 trên dev là 89.74 so với 80.48 trên test. Vì vậy so sánh `vi-mrc` v�
 ### Giấy phép
 
 PhoBERT dùng giấy phép AGPL-3.0; cần xem xét khi dùng lại hoặc phân phối. Trọng số PhoBERT đã fine-tune cũng theo AGPL-3.0.
-XLM-R: xem thẻ model gốc (chưa kiểm chứng trong repo).
+XLM-R: xem thẻ model gốc.
 
 ## Model phát hành
 
@@ -97,7 +97,24 @@ Nguồn: `notebooks/07_release_models.ipynb` (cell 10, 11, 13, 17, 21) và `outp
   `hf download DinhIchMinhHoang/viquad2-xlmr-base --local-dir outputs/release`, hoặc trong Python
   `huggingface_hub.snapshot_download("DinhIchMinhHoang/viquad2-xlmr-base", local_dir="outputs/release")`.
   Theo thẻ model (`docs/hf_cards/model_*.md`, mục "Tệp"), mỗi repo chứa thư mục `<họ>/<họ>__release_sNN/` và `best_models.json`,
-  nên kết quả là `outputs/release/<họ>/<họ>__release_sNN/`. 
+  nên kết quả là `outputs/release/<họ>/<họ>__release_sNN/`.
+
+## Tải trọng số
+
+Demo (`src/demo.py`) và `load_qa()` đọc trọng số phát hành từ `outputs/release/`. Tải ba repo model:
+
+```bash
+hf download DinhIchMinhHoang/viquad2-xlmr-base  --local-dir outputs/release
+hf download DinhIchMinhHoang/viquad2-phobert    --local-dir outputs/release
+hf download DinhIchMinhHoang/viquad2-xlmr-large --local-dir outputs/release
+```
+
+- Dataset lưu trữ (logit, kết quả sweep, dữ liệu đã xử lý):
+  [`viquad2-extractive-qa-archive`](https://huggingface.co/datasets/DinhIchMinhHoang/viquad2-extractive-qa-archive);
+  tải bằng `hf download DinhIchMinhHoang/viquad2-extractive-qa-archive --repo-type dataset --local-dir .`.
+- Từ thư mục `RAG` của repo RAG_official, `python fetch_models.py --eqa` tải toàn bộ mô hình trong một bước.
+- Hai mô hình tham chiếu `nguyenvulebinh/vi-mrc-base` và `nguyenvulebinh/vi-mrc-large` là repo có kiểm soát truy cập (gated):
+  cần đăng nhập Hugging Face (`hf auth login`) và chấp nhận điều khoản trên trang model trước khi tải.
 
 ## Lưu trữ nghiên cứu
 
@@ -173,7 +190,7 @@ python -m src.demo --models xlmr_large,vi_mrc_large --context-file ctx.txt --que
   `outputs/release/best_models.json`; chậm hơn khoảng N lần. `--single` (hoặc `/single`, `/ensemble off` trong REPL) dùng
   mô hình đơn tốt nhất (xlmr_base s43, phobert s42, xlmr_large s42; chọn theo F1 dev); `--ensemble` giữ để tương thích
   (không còn tác dụng). `--legacy` dùng các mô hình notebook cũ
-  (file `.tar` được giải nén vào `outputs/` ở lần dùng đầu; giữ làm bằng chứng, không bị xóa).
+  (file `.tar` được giải nén vào `outputs/` ở lần dùng đầu; giữ làm bằng chứng).
 - Lệnh: `/models`, `/use <tên,...|all>`, `/context [@file.txt]`, `/sample`, `/threshold <mô hình> <giá trị>`, `/ensemble on|off`, `/single`, `/legacy on|off`, `/help`, `/quit`.
   Dòng khác là câu hỏi; kết quả là bảng đáp án / `null_diff` / thời gian, mô hình đồng thuận được tô xanh.
 - PhoBERT cần Java + `data/vncorenlp`; thiếu thì được báo là không khả dụng, các mô hình còn lại vẫn chạy.

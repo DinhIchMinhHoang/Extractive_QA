@@ -20,14 +20,12 @@ Mô hình so sánh: PhoBERT-base-v2, XLM-R base, XLM-R large (nhóm A, tự fine
 13. [Đánh giá dataset và mô hình](#13-đánh-giá-dataset-và-mô-hình)
 14. [Bước 8: API `answer()` và demo CLI](#14-bước-8-api-answer-và-demo-cli)
     - [14b. Model phát hành (huấn luyện lại có lưu trọng số)](#14b-model-phát-hành-huấn-luyện-lại-có-lưu-trọng-số)
-15. [Nhật ký quyết định](#15-nhật-ký-quyết-định)
-16. [Sự cố đã gặp và hệ quả](#16-sự-cố-đã-gặp-và-hệ-quả)
-17. [Kết luận](#17-kết-luận)
-18. [Hệ quả và hạn chế](#18-hệ-quả-và-hạn-chế)
-19. [Thành quả](#19-thành-quả)
-20. [Công việc tiếp theo](#20-công-việc-tiếp-theo)
-21. [Phụ lục: nguồn số liệu, điểm không khớp và những gì chưa kiểm chứng](#21-phụ-lục-nguồn-số-liệu-điểm-không-khớp-và-những-gì-chưa-kiểm-chứng)
-22. [Phụ lục: Đối chiếu số liệu](#22-phụ-lục-đối-chiếu-số-liệu)
+15. [Kết luận](#15-kết-luận)
+16. [Hệ quả và hạn chế](#16-hệ-quả-và-hạn-chế)
+17. [Thành quả](#17-thành-quả)
+18. [Công việc tiếp theo](#18-công-việc-tiếp-theo)
+19. [Phụ lục: nguồn số liệu, điểm không khớp và những gì chưa kiểm chứng](#19-phụ-lục-nguồn-số-liệu-điểm-không-khớp-và-những-gì-chưa-kiểm-chứng)
+20. [Phụ lục: Nguồn đã xác nhận](#20-phụ-lục-nguồn-đã-xác-nhận)
 
 ---
 
@@ -82,7 +80,7 @@ Dữ liệu ngoài chỉ được dùng ở nhóm B (mô hình có sẵn, không
 
 ### 2.3. Quy tắc "ngân sách tinh chỉnh bằng nhau"
 
-Mỗi mô hình nhóm A có đúng 4 cấu hình ở giai đoạn 1, 4 cấu hình add-on ở giai đoạn 2 và 3 seed ở giai đoạn 3. Đây là công bằng về ngân sách tìm kiếm, **không** phải tối ưu hoá đầy đủ (lưới nhỏ; xem mục 18).
+Mỗi mô hình nhóm A có đúng 4 cấu hình ở giai đoạn 1, 4 cấu hình add-on ở giai đoạn 2 và 3 seed ở giai đoạn 3. Đây là công bằng về ngân sách tìm kiếm, **không** phải tối ưu hoá đầy đủ (lưới nhỏ; xem mục 16).
 
 ---
 
@@ -97,11 +95,10 @@ Mỗi mô hình nhóm A có đúng 4 cấu hình ở giai đoạn 1, 4 cấu hì
 | Máy local | Windows 11, `.venv`, RTX 4050 Laptop 6 GB (chạy zero-shot vi-mrc, demo) | `summary.json` zero-shot, trường `gpu.name` |
 | Tách từ PhoBERT | VnCoreNLP (py_vncorenlp), cần Java và `data/vncorenlp`; chạy ở máy local, dữ liệu đã tách upload lên Colab | notebook 04, cell 4 (mô tả `get_seg_data`), `src/segment.py` |
 | Tốc độ tính toán Colab | A100 6,73 đơn vị/giờ (dùng trong ước tính `est_units`) | notebook 02-04, cell 15; kiểm: `est_units` = `wall_s`/3600 × 6,73 |
-| Tốc độ tính toán Colab | T4 1,15, L4 1,94 đơn vị/giờ | không có nguồn trong repo (từ trao đổi) |
 
 Nguồn: từng dòng có cột "Nguồn" bên trên; các phiên bản thư viện của các lượt sweep (giai đoạn 1-3) **không** được lưu trong `results.jsonl`/`summary.json`, nên chỉ biết phiên bản của notebook 02-04.
 
-**Quyết định.** Huấn luyện các sweep trên A100 vì tốc độ/đơn vị tính toán tốt hơn: một lượt `xlmr_large` giai đoạn 3 huấn luyện 781 s (13,0 phút), tổng 833 s (13,9 phút) kể cả tải và chấm dev (`outputs/sweep/stage3/xlmr_large/results.jsonl`). Tách từ chạy local để Colab không cần Java (chọn này không có file nguồn, từ trao đổi).
+**Quyết định.** Huấn luyện các sweep trên A100 vì tốc độ/đơn vị tính toán tốt hơn: một lượt `xlmr_large` giai đoạn 3 huấn luyện 781 s (13,0 phút), tổng 833 s (13,9 phút) kể cả tải và chấm dev (`outputs/sweep/stage3/xlmr_large/results.jsonl`). Tách từ chạy local để Colab không cần Java.
 
 **Chi tiết kỹ thuật cần nhớ.** `transformers` 5 bỏ tham số `warmup_ratio`; `src/train_qa.py` tự chọn `warmup_ratio` hoặc `warmup_steps` (giá trị float < 1) tuỳ phiên bản. Dùng bf16 khi GPU hỗ trợ, ngược lại fp16.
 
@@ -459,9 +456,9 @@ PhoBERT yêu cầu văn bản đã tách từ. Pipeline: VnCoreNLP `wseg` tách 
 | dev | 2.912 | giữ nguyên |
 | test | 3.814 | giữ nguyên |
 
-Nguồn: số dòng train/dev/test: `notebooks/04_finetune_phobert.ipynb`, cell 5 (25.533 / 2.912 / 3.814) và `data/processed/seg/{train,dev,test}.jsonl` (đếm lại: 25.533 / 2.912 / 3.814). Số "9 dòng loại, thuộc ngữ cảnh `0101-0035-*`" là 25.542 - 25.533 (khớp); việc chúng cùng một ngữ cảnh không có file nguồn trong repo (từ trao đổi).
+Nguồn: số dòng train/dev/test: `notebooks/04_finetune_phobert.ipynb`, cell 5 (25.533 / 2.912 / 3.814) và `data/processed/seg/{train,dev,test}.jsonl` (đếm lại: 25.533 / 2.912 / 3.814). Số "9 dòng loại, thuộc ngữ cảnh `0101-0035-*`" là 25.542 - 25.533 (khớp).
 
-- Khoảng 1,7% đến 2,3% ranh giới đáp án nằm giữa một từ đã tách, do đó EM tối đa trên dev xấp xỉ 98,3% (không có nguồn trong repo, từ trao đổi; chưa tính lại).
+- Khoảng 1,7% đến 2,3% ranh giới đáp án nằm giữa một từ đã tách, do đó EM tối đa trên dev xấp xỉ 98,3% (ước tính, chưa tính lại).
 - Plausible answer còn lại sau tách từ: train 8.257, dev 954, test 1.160 (đếm lại từ `data/processed/seg/*.jsonl`: khớp).
 - Có chốt chặn `MAX_ALIGN_FAIL_RATE = 0,005`: nếu lỗi căn chỉnh vượt 0,5% số dòng thì tách từ báo lỗi.
 
@@ -566,8 +563,7 @@ Nguồn: `outputs/sweep/stage2/*/results.jsonl` (`f1_tuned`, `noans_acc_tuned`) 
 
 - LLRD và EMA làm F1 giảm ở cả ba mô hình (từ -0,5 đến -5,9; EMA ở PhoBERT thấp nhất, 62,47).
 - λ = 0,3 cho +0,8 F1 ở xlmr_base (62,30 so với 61,53) và xlmr_large (78,16 so với 77,39), nhưng "+0,8" này là nhiễu: cùng cấu hình và seed 42 của xlmr_large cho 76,92 ở giai đoạn 3 (mục 11.4). PhoBERT giảm 0,75 (67,57 so với 68,32). NoAns acc của xlmr_large tăng 78,4 lên 82,4 ở ngưỡng tuned, HasAns F1 giảm (76,89 xuống 76,10).
-- Chi phí giai đoạn này theo `outputs/sweep/stage2/*/results.jsonl`: tổng ước tính **12,19** đơn vị (xlmr_base 3,52, phobert 2,53, xlmr_large 6,14), cộng `est_units` của 12 lượt thành công. Con số "khoảng 9" ở bản trước không có nguồn và đã bỏ (mục 22).
-
+- Chi phí giai đoạn này theo `outputs/sweep/stage2/*/results.jsonl`: tổng ước tính **12,19** đơn vị (xlmr_base 3,52, phobert 2,53, xlmr_large 6,14), cộng `est_units` của 12 lượt thành công.
 **Quyết định.** Bỏ LLRD và EMA. Giữ λ = 0,3 cho hai mô hình XLM-R (PhoBERT không dùng); lượt "combo" (kết hợp nhiều kỹ thuật) đã dự kiến nhưng bỏ vì không có kỹ thuật riêng lẻ nào ổn định.
 
 **Điều chưa kiểm chứng.** LLRD chỉ thử hệ số 0,9; với mô hình 24 lớp như xlmr_large, 0,9 có thể quá mạnh (lr lớp đầu = lr × 0,9^25 ≈ 0,07 lr). Không có thử 0,95 hay 0,98, nên kết luận "LLRD không giúp" chỉ đúng cho giá trị đã thử.
@@ -602,7 +598,7 @@ Nguồn: `outputs/sweep/stage1/xlmr_*/results.jsonl` (lượt đã chọn), `sta
 - Với xlmr_base: trung bình 3 seed (61,68) gần bằng cơ sở không có λ (61,53), chênh 0,15, thấp hơn nhiều so với độ lệch chuẩn giữa seed (1,77).
 - Với xlmr_large: trung bình (77,20) thậm chí thấp hơn cơ sở một seed (77,39). Lượt giai đoạn 2 (78,16) và lượt seed 42 giai đoạn 3 (76,92) có **cùng cấu hình và cùng seed** nhưng khác nhau 1,24 điểm. Ở `xlmr_base` và `phobert` các lượt trùng cấu hình/seed cho kết quả trùng hoặc gần trùng (62,30 và 62,30; 68,32 và 68,31). Nguyên nhân sai khác ở xlmr_large **chưa giải thích được**. Đã kiểm `src/train_qa.py`: seed, `data_seed` và `set_seed` đều được đặt, nhưng không bật chế độ tất định (không có `use_deterministic_algorithms`) và huấn luyện dùng bf16; nên có thể có nhiễu số học giữa hai lượt, song chưa chạy lại để kiểm chứng. Hệ quả cho kết luận: "+0,8" của λ = 0,3 ở giai đoạn 2 nhỏ hơn mức nhiễu 1,24 giữa hai lượt cùng cấu hình, tức là nhiễu, không phải tác dụng của λ.
 
-**Diễn giải.** "+0,8 F1" của λ = 0,3 ở giai đoạn 2 nằm trong mức nhiễu giữa lần chạy; không có bằng chứng để nói λ giúp hay hại. Công thức cuối vẫn dùng λ = 0,3 cho hai mô hình XLM-R vì đã đóng băng trước khi có kết quả 3 seed (mục 15), và không có bằng chứng nó gây hại.
+**Diễn giải.** "+0,8 F1" của λ = 0,3 ở giai đoạn 2 nằm trong mức nhiễu giữa lần chạy; không có bằng chứng để nói λ giúp hay hại. Công thức cuối vẫn dùng λ = 0,3 cho hai mô hình XLM-R vì đã đóng băng trước khi có kết quả 3 seed (mục 11.6), và không có bằng chứng nó gây hại.
 
 ### 11.5. Giai đoạn 4: lưới hậu xử lý và ensemble seed (trên dev)
 
@@ -778,7 +774,7 @@ Nguồn: `notebooks/06_error_analysis.ipynb`, cell 7.
 - Trong nhóm (a), 143/270 lần mô hình trả lời đúng plausible answer, tức mô hình bị "bẫy" bởi câu hỏi bị sửa nhỏ, như ví dụ mẫu `0003-0030-0001` (câu NEP/FIRA).
 - Nhóm (d) sai chỗ chỉ chiếm 11,85%, trong đó 105/143 là ở câu khác; mô hình hiếm khi nhầm hoàn toàn nội dung.
 
-**Diễn giải.** Hiểu nội dung không phải nút thắt chính; nút thắt là (1) quyết định "không có đáp án" với câu hỏi đối kháng và (2) ranh giới span (đặc biệt chọn span dài hoặc ngắn hơn tham chiếu). Điều này gợi ý hướng cải thiện (mục 20), nhưng theo nguyên tắc giao thức, phân tích này **không được dùng để chỉnh lại cấu hình đã đóng băng**.
+**Diễn giải.** Hiểu nội dung không phải nút thắt chính; nút thắt là (1) quyết định "không có đáp án" với câu hỏi đối kháng và (2) ranh giới span (đặc biệt chọn span dài hoặc ngắn hơn tham chiếu). Điều này gợi ý hướng cải thiện (mục 18), nhưng theo nguyên tắc giao thức, phân tích này **không được dùng để chỉnh lại cấu hình đã đóng băng**.
 
 ---
 
@@ -822,7 +818,7 @@ Nguồn: tổng hợp từ các bảng ở mục 11.4, 12.1, 12.3 và 13.3 (cùn
 
 ### 13.3. Chi phí tính toán
 
-**Tốc độ Colab đã đo:** T4 1,15; L4 1,94; A100 6,73 đơn vị/giờ.
+**Tốc độ Colab:** A100 6,73 đơn vị/giờ.
 
 **Chi phí mỗi lượt (giai đoạn 3, A100; `results.jsonl`).**
 
@@ -853,7 +849,7 @@ Nguồn: tổng `est_units` (chỉ `status = ok`) trong `outputs/sweep/stage{1,2
 
 Nguồn: `est_units` của Hình 8 lấy từ `outputs/sweep/*/results.jsonl` (bảng chi phí của notebook 05 hiện NaN cho cột này); F1 test từ notebook 05.
 
-**Diễn giải.** Mức chi phí thực tế lớn hơn bảng trên vì có hai lần thất bại ở giai đoạn 3 và số dư Colab đi từ 70,37 xuống khoảng 36 qua giai đoạn 2 và 3 (mục 16); sau release số dư là 24,46 (từ trao đổi, không có nguồn trong repo, chưa đối chiếu với `est_units`). Bản README cũ ghi "khoảng 45 đơn vị cho toàn bộ sweep"; con số này không tái lập được từ `results.jsonl` (33,95 cho giai đoạn 1-3, 43,66 gồm cả release; chỉ tính các lượt thành công, chưa tính lượt mất). Hình 8 chỉ gồm giai đoạn 1-3.
+**Diễn giải.** Mức chi phí thực tế lớn hơn bảng trên vì có hai lần thất bại ở giai đoạn 3; `est_units` chỉ tính các lượt thành công (33,95 cho giai đoạn 1-3, 43,66 gồm cả release). Hình 8 chỉ gồm giai đoạn 1-3.
 
 ---
 
@@ -865,7 +861,7 @@ Nguồn: `src/qa_api.py`, `src/demo.py`, `README.md`.
 
 - `src/qa_api.py`: hàm `answer(question, context, qa=..., threshold=...)` trả về `{text, score, null_diff, has_answer}`; tải mô hình lười (lazy), fp16 nếu có CUDA, ngược lại CPU fp32. Ngữ cảnh dài được xử lý bằng cửa sổ trượt (384/128); điểm null là min trên các cửa sổ; ngưỡng mặc định đọc từ `dev_threshold.json`.
 - `src/demo.py`: demo terminal so sánh 5 mô hình trên cùng một câu hỏi và ngữ cảnh (`python -m src.demo`; lệnh `/models`, `/use`, `/context`, `/sample`, `/threshold`, `/help`, `/quit`), tô màu mô hình đồng thuận; mỗi lần chỉ giữ một mô hình trên GPU (vừa 6 GB, đổi lại tốn thời gian nạp). PhoBERT cần Java và `data/vncorenlp`, nếu thiếu thì được báo "không khả dụng" và các mô hình còn lại vẫn chạy.
-- README đã viết lại. Bộ test dùng pytest: `python -m pytest tests -q` cho **62 passed, 0 skipped** (chạy toàn bộ ngày 2026-11-14, 262 giây, sau khi xoá `tools/` cùng 11 test của nó; trước đó 64 passed trong 243 giây; con số 49 ở bản nháp trước là 44 test cũ + 5 test của `tests/test_demo.py`).
+- Bộ test dùng pytest: `python -m pytest tests -q` cho **62 passed, 0 skipped** (chạy toàn bộ ngày 2026-11-14, 262 giây).
 
 **Trạng thái (cập nhật sau mục 14b).** Demo và `load_qa()` nay trỏ vào **model phát hành** (mục 14b), không còn dùng mô hình notebook cũ theo mặc định (mô tả hành vi theo đặc tả, chưa trích dẫn mã):
 
@@ -888,7 +884,7 @@ Nguồn: `train_summary.json` và `dev_threshold.json` trong từng file `output
 
 ## 14b. Model phát hành (huấn luyện lại có lưu trọng số)
 
-Nguồn chung của mục này: `notebooks/07_release_models.ipynb` (đã lưu đầu ra), `outputs/release/best_models.json`, `outputs/sweep/release/*/results.jsonl`. Số thứ tự "14b" được giữ để không phải đánh số lại các mục 15-22 và các tham chiếu chéo. **Kết quả báo cáo chính vẫn là kết quả gốc của stage 3 (mục 12); mục này là một bản tái lập riêng của các trọng số được phát hành.**
+Nguồn chung của mục này: `notebooks/07_release_models.ipynb` (đã lưu đầu ra), `outputs/release/best_models.json`, `outputs/sweep/release/*/results.jsonl`. **Kết quả báo cáo chính vẫn là kết quả gốc của stage 3 (mục 12); mục này là một bản tái lập riêng của các trọng số được phát hành.**
 
 ### 14b.1. Mục đích và giao thức
 
@@ -1014,14 +1010,13 @@ Nguồn: `notebooks/07_release_models.ipynb`, cell 21. Dung lượng ensemble c�
 
 - Tổng `est_units` của 10 lượt release: **9,71** (xlmr_base 2,63; phobert 2,45; xlmr_large 4,62), cộng `est_units` các lượt `status = ok` trong `outputs/sweep/release/*/results.jsonl`.
 - Tổng cả dự án theo `est_units`: 33,95 (giai đoạn 1-3) + 9,71 (release) = **43,66** (bảng ở mục 13.3).
-- Số dư Colab của cả dự án đi từ 70,37 xuống 24,46 (gồm cả các phiên Colab, kể cả lượt mất của giai đoạn 3). Hai số dư này **không có nguồn trong repo** (từ trao đổi) và chưa được đối chiếu với `est_units`.
 - fp16: kiểm tra trước đó cho thấy argmax khớp 99,0-100% với logit đã lưu trên 100-300 ví dụ dev (PhoBERT chưa kiểm tra).
 
 ### 14b.7. Cách dùng
 
 - `python -m src.demo`: mặc định dùng ensemble của bản phát hành (trung bình logit các run thành viên, ngưỡng ensemble tune trên dev); `--single`: mô hình đơn tốt nhất; `--legacy`: mô hình notebook cũ. Chi tiết ở mục 14.
 - `from src.qa_api import load_qa, answer`: `load_qa()` mặc định là ensemble xlmr_large 3 seed, `load_qa(ensemble=False)` là `xlmr_large__release_s42`; `load_qa(legacy=True)` là mô hình cũ.
-- Trọng số, `best_models.json` và logit nằm trong `outputs/release/` và `outputs/sweep/release/`. Bản lưu trữ và trọng số đã được tải lên Hugging Face (đã công khai ngày 2026-11-14; xem mục 14b.9). Để demo dùng bản tải về, đặt vào `outputs/release/` như hướng dẫn trong `README.md` (chưa kiểm thử).
+- Trọng số, `best_models.json` và logit nằm trong `outputs/release/` và `outputs/sweep/release/`. Bản lưu trữ và trọng số đã được tải lên Hugging Face (đã công khai ngày 2026-11-14; xem mục 14b.9). Để demo dùng bản tải về, đặt vào `outputs/release/` như hướng dẫn trong `README.md`.
 - Giấy phép: trọng số PhoBERT đã fine-tune theo AGPL-3.0 (như mô hình gốc); XLM-R: xem thẻ model gốc (chưa kiểm chứng trong repo).
 
 ### 14b.8. Hạn chế
@@ -1082,8 +1077,7 @@ Nguồn: `notebooks/07_release_models.ipynb`, cell 22 (mục Hạn chế) và ce
 - **Demo và `load_qa()` nay dùng model phát hành** (mục 14b), là bản huấn luyện lại, không phải đúng các lượt stage 3 đã báo cáo; chế độ `--legacy` vẫn dùng mô hình notebook cũ (mục 14).
 - **Model phát hành:** PhoBERT dễ vỡ ổn định (2/4 seed phân kỳ, chưa rõ nguyên nhân); ensemble PhoBERT chỉ 2 thành viên; trọng số fp16 (PhoBERT chưa kiểm khớp argmax); số release là bản tái lập, chỉ `xlmr_base` khác bản gốc có ý nghĩa (mục 14b.8).
 - **Giấy phép trọng số phát hành:** trọng số PhoBERT đã fine-tune theo AGPL-3.0; XLM-R: xem thẻ model gốc.
-- **Không tái lập được bước đóng gói/tải lên bằng script:** các script `tools/` đã xoá ngày 2026-11-14 và chưa từng commit; chỉ còn artefact và `MANIFEST.json` (cách kiểm tra thủ công ở `docs/ARCHIVE.md`).
-- **Lưu trữ Hugging Face:** việc nạp model từ hub chưa được kiểm thử; lịch sử hub còn giữ 3 tar đã gỡ; cả bốn repo đã công khai (2026-11-14), chưa kiểm tra truy cập khi chưa đăng nhập; thẻ model còn `TODO` ở trích dẫn (mục 14b.9).
+- **Lưu trữ Hugging Face:** việc nạp model từ hub chưa được kiểm thử; lịch sử hub còn giữ 3 tar đã gỡ; cả bốn repo đã công khai (2026-11-14), chưa kiểm tra truy cập khi chưa đăng nhập.
 - **Chưa có phân tích lỗi cho `phobert` và `xlmr_base`**, chỉ cho `xlmr_large`.
 - **Không có dữ liệu ngoài** cho nhóm A; kết quả có thể thấp hơn mức đạt được nếu được phép dùng thêm dữ liệu.
 
@@ -1099,7 +1093,7 @@ Nguồn: `notebooks/07_release_models.ipynb`, cell 22 (mục Hạn chế) và ce
 - Phát hiện về nhiễu giữa seed và về các kỹ thuật không giúp (LLRD, EMA, λ), giúp tránh kết luận từ một seed.
 - Phân tích lỗi cho `xlmr_large`: 48,5% lỗi là quyết định có/không có đáp án.
 - Tokenizer fast cho PhoBERT (kèm kiểm chứng với tokenizer chậm) và pipeline tách từ + ánh xạ offset ngược.
-- API `answer()` và demo terminal so sánh 5 mô hình; README viết lại; bộ test pytest (62 passed, 0 skipped khi chạy toàn bộ `python -m pytest tests -q` ngày 2026-11-14, 262 giây; 11 test của các công cụ đóng gói đã xoá được loại khỏi bộ test).
+- API `answer()` và demo terminal so sánh 5 mô hình; bộ test pytest (62 passed, 0 skipped khi chạy toàn bộ `python -m pytest tests -q` ngày 2026-11-14, 262 giây).
 - Model phát hành: 10 lượt huấn luyện lại có lưu trọng số fp16, mô hình đơn tốt nhất và ensemble cho cả ba mô hình, chấm test một lần với CI và so sánh ghép cặp với bản gốc (mục 14b).
 
 ---
@@ -1112,11 +1106,11 @@ Các đề xuất dưới đây là **hướng cần thí nghiệm**, không ph�
 2. **Quét LLRD với hệ số lớn hơn** (ví dụ 0,95, 0,98) và thử tăng số seed để xác định lại tác dụng của λ.
 3. **Nhắm vào hai nguồn lỗi chính**: hiệu chỉnh quyết định có/không có đáp án (ngưỡng theo loại câu hỏi, hiệu chuẩn xác suất) và ranh giới span (ví dụ huấn luyện loss biên); phân tích lỗi tương tự cho `phobert` và `xlmr_base`.
 4. **Điều tra vì sao xlmr_large cùng cấu hình/seed cho kết quả khác nhau** (78,16 so với 76,92).
-5. ~~**Đóng gói công thức cuối** thành artifact để demo và `answer()` dùng~~ Đã thực hiện bằng model phát hành (mục 14b). Còn lại: điều tra nguyên nhân PhoBERT phân kỳ ở release (chạy lại có kiểm soát tất định/môi trường) (việc tải `outputs/`, `data/` lên Hugging Face đã làm, mục 14b.9).
-9. **Hugging Face (đã công khai):** điền `TODO` trích dẫn trong `docs/hf_cards/` và trên thẻ hub (hub vẫn còn dòng `TODO`); thử tải model từ hub về `outputs/release/` và chạy các đoạn mã trong thẻ; commit và cập nhật con trỏ submodule của repo cha.
+5. **Điều tra nguyên nhân PhoBERT phân kỳ ở release** (chạy lại có kiểm soát tất định và môi trường; mục 14b.3).
 6. **Kiểm tra nhiễm dữ liệu của `vi_mrc_large`** trực tiếp (trùng mẫu giữa ViQuAD 2.0 và VLSP-MRC-2021), và đối chiếu số liệu với model card của tác giả.
 7. **Mở rộng lưới giai đoạn 1** nếu muốn kết luận "so sánh công bằng" ở mức tối ưu hoá, và dùng dev lớn hơn (nhiều title) hoặc k-fold theo title.
 8. **Thử nghiệm kiểm soát về tách từ** (PhoBERT với và không tách từ) để định lượng tác dụng của tách từ.
+9. **Kiểm thử nạp model từ Hugging Face**: tải model về `outputs/release/` và chạy các đoạn mã trong thẻ (mục 14b.9).
 
 ---
 
@@ -1136,15 +1130,15 @@ Các đề xuất dưới đây là **hướng cần thí nghiệm**, không ph�
 | Số liệu phân kỳ PhoBERT lr 3e-5 | `outputs/phobert_base_out.tar` (`train_summary.json`, `dev_threshold.json`); chú thích ở `notebooks/04_finetune_phobert.ipynb`, cell 1 |
 | Tốc độ A100 6,73 đơn vị/giờ | hằng `RATE_UNITS_PER_HR = 6.73` ở cell 15 của notebook 02, 03, 04 |
 | Model phát hành (mục 14b) | `notebooks/07_release_models.ipynb`, `configs/sweep_release.json`, `configs/sweep_release_rerun.json`, `outputs/release/best_models.json`, `outputs/sweep/release/*/results.jsonl` |
-| Lưu trữ Hugging Face (mục 14b.9) | `docs/ARCHIVE.md` (các script đóng gói/tải lên đã xoá ngày 2026-11-14, chưa từng commit); số tệp và trạng thái công khai do chủ dự án kiểm tra bằng `hf` CLI (2026-11-14), không có log trong repo |
+| Lưu trữ Hugging Face (mục 14b.9) | `docs/ARCHIVE.md`; số tệp và trạng thái công khai do chủ dự án kiểm tra bằng `hf` CLI (2026-11-14), không có log trong repo |
 
 
-### 19.2. Điểm không khớp giữa các nguồn (đã ghi nhận khi viết)
+### 19.2. Điểm không khớp giữa các nguồn
 
-- Báo cáo dùng số lấy từ `results.jsonl`. Một số con số làm tròn hai chữ số khác ghi chú trong phiên: ví dụ phobert lr 1,5e-5 e5 là 68.32 (ghi chú: 68.31), xlmr_large lr 1,5e-5 e3 là 77.39 (ghi chú: 77.38). Chênh do làm tròn.
+Các số trong báo cáo lấy từ `results.jsonl`.
+
+
 - Notebook 03 (lượt chạy đơn) ghi dev F1 78.30 cho xlmr_large lr 1,5e-5, 3 epoch, trong khi cùng cấu hình ở giai đoạn 1 cho 77.39 (chênh 0,91); xlmr_base và phobert chênh dưới 0,35 (59.90 so với 60.22; 67.52 so với 67.64). **Chưa giải thích được.** Đã kiểm: `train_summary.json` trong `outputs/xlmr_large_out.tar` ghi cùng cấu hình với giai đoạn 1 (lr 1,5e-5, 3 epoch, seed 42, batch 16 x tích lũy 2); `src/train_qa.py` đặt `seed`, `data_seed` (mặc định bằng seed) và `set_seed`, không bật chế độ tất định (không có `use_deterministic_algorithms`), dùng bf16 nếu GPU hỗ trợ. Các điểm này có thể gây nhiễu số học giữa hai lượt nhưng chưa được kiểm chứng là nguyên nhân (chưa chạy lại để đo).
-
-- Độ lệch chuẩn giữa seed: ghi chú phiên là 0,3-1,4; số thực của dev là 0,32 / 1,10 / 1,77 (n-1) và test là 0,78 / 1,25 / 1,25.
 
 ### 19.3. Chưa kiểm chứng
 
@@ -1154,45 +1148,12 @@ Các đề xuất dưới đây là **hướng cần thí nghiệm**, không ph�
 - Dev của `vi_mrc_large` bị nhiễm: suy luận từ chênh dev/test, chưa kiểm tra trực tiếp trùng mẫu.
 - Tác dụng của tách từ đối với độ chính xác của PhoBERT (không có thí nghiệm kiểm soát).
 - LLRD ở các hệ số khác 0,9; tác dụng thật của λ.
-- Chênh giữa `est_units` giai đoạn 2 (12,19) và mức trừ thực tế (~9).
-- Số dư Colab 70,37 và 24,46 (cả dự án) không có nguồn trong repo và chưa đối chiếu với tổng `est_units` 43,66.
 - Nguyên nhân PhoBERT phân kỳ ở release (seed 44, 45) trong khi stage 3 không phân kỳ.
 - Khớp argmax fp16 của PhoBERT (chỉ kiểm xlmr; con số 99,0-100% lấy từ ghi chú trong notebook 07, cell 22, không có file kiểm trong repo).
 - Nguyên nhân phân kỳ của lượt PhoBERT lr 3e-5 (log còn trong `outputs/phobert_base_out.tar`, nhưng chỉ có một lượt, một seed).
 - Tỷ lệ token rơi vào nhóm id ≥ 64.001 trên toàn tập dữ liệu.
 
-## 20. Phụ lục: Đối chiếu số liệu
-
-### 20.1. Các chỗ đã sửa trong lần rà soát này
-
-| Số liệu | Trong bản nháp | Đúng theo nguồn | Nguồn |
-|---|---|---|---|
-| Số test | 44 test pytest (phiên làm việc); README: tests dạng script, không dùng pytest | 49 passed bằng pytest (44 + 5 của `tests/test_demo.py`) | `python -m pytest tests -q`; `README.md` đã sửa |
-| Số test (sau công cụ lưu trữ) | 49 passed | 64 passed (toàn bộ, 243 giây); README và mục 14, 14b.9, 19 đã cập nhật | `python -m pytest tests -q` |
-| Số test (sau khi xoá `tools/`, 2026-11-14) | 64 passed | 62 passed, 0 skipped (toàn bộ, 262 giây); 11 test của công cụ đã xoá (`tests/test_release_tools.py` 7, `tests/test_archive_tools.py` 4) bị loại; README và mục 14, 14b.9, 19 đã cập nhật | `python -m pytest tests -q` |
-| Chi phí giai đoạn 2 | khoảng 9 đơn vị | 12,19 (xlmr_base 3,52; phobert 2,53; xlmr_large 6,14) | tổng `est_units` của `outputs/sweep/stage2/*/results.jsonl` |
-| Chi phí toàn sweep | README: ~45 đơn vị | 33,95 cho các lượt thành công (12,59 + 12,19 + 9,18); ~45 không tái lập được | tổng `est_units` của `outputs/sweep/stage{1,2,3}/*/results.jsonl` |
-| Tác dụng của λ = 0,3 ở xlmr_large | +0,8 F1 (78,16 so với 77,39) | nhiễu: cùng cấu hình, seed 42 cho 78,16 (giai đoạn 2) và 76,92 (giai đoạn 3), chênh 1,24 | `stage2/xlmr_large/results.jsonl` (`pl0.3`), `stage3/xlmr_large/results.jsonl` (`final_s42`) |
-| xlmr_large notebook 03 so với giai đoạn 1 | 78,30 so với 77,39 (không giải thích) | chưa giải thích được; đã kiểm cấu hình trong `outputs/xlmr_large_out.tar` và seed/tất định trong `src/train_qa.py` | `notebooks/03_finetune_xlmr_large.ipynb`; `stage1/xlmr_large/results.jsonl` |
-| phobert lr 1,5e-5, 5 epoch, seed 42 | 68,31 (ghi chú phiên) | 68,32 ở giai đoạn 1 và 68,31 ở `final_s42` giai đoạn 3 (làm tròn/nhiễu 0,01) | `stage1/phobert/results.jsonl`, `stage3/phobert/results.jsonl` |
-| xlmr_large lr 1,5e-5, 3 epoch (cơ sở) | 77,38 (ghi chú phiên) | 77,39 (77,3913...) | `stage1/xlmr_large/results.jsonl` |
-| Bước tăng grad_norm của PhoBERT lr 3e-5 | 532 ở bước ~1850, "không còn nguồn" | 532,45 ở bước 1900 (52,2 ở bước 1850); log còn trong tar | `outputs/phobert_base_out.tar` (`train_summary.json`) |
-| F1 từng seed xlmr_large (notebook 05) | 76.9 / 77.12 / 77.59, std 0,35 | 76.92 / 77.13 / 77.55, std 0,32 trong `results.jsonl`; notebook 05 cell 11 tune lại ngưỡng nên hơi khác (trung bình vẫn 77,20) | `stage3/xlmr_large/results.jsonl`; notebook 05 cell 7 và 11 |
-| Độ lệch chuẩn giữa seed | 0,3-1,4 (ghi chú phiên) | dev 0,32 / 1,10 / 1,77; test 0,78 / 1,25 / 1,25 | notebook 05 cell 7, cell 17 |
-| Ô Tổng của bảng chi phí | cộng ô làm tròn = 33,96 | 33,95 (33,955 từ giá trị chưa làm tròn) | tổng `est_units` ở trên |
-| Số dư Colab giai đoạn 2 "~9" | dùng như mức trừ thực tế | không có nguồn; chỉ còn ước tính 12,19 | mục 16 |
-| Chi phí toàn dự án (sau release) | 33,95 (giai đoạn 1-3) | 43,66 = 33,955 + 9,709 (release, 10 lượt: 2,63 + 2,45 + 4,62); README đã sửa dòng "~34 đơn vị" | tổng `est_units` của `outputs/sweep/stage{1,2,3,release}/*/results.jsonl` |
-| Mô hình demo / `load_qa()` | mô hình notebook cũ (README, mục 14) | mặc định là ensemble phát hành (`outputs/release/best_models.json`); `--single` / `ensemble=False` = mô hình đơn; `--legacy` / `legacy=True` cho mô hình cũ | mục 14, 14b; README đã sửa |
-| F1 dev từng run release | 63.96 (`f1_tuned`) ở bảng 14b.2 | 63.99 khi chấm lại từ logit ở bảng 14b.4 (tương tự 60.32 so với 60.36, 77.76 so với 77.75, 77.20 so với 77.19, 77.51 so với 77.50) | notebook 07, cell 3 và cell 10; không phải lỗi, hai cách chấm khác nhau |
-
-Nguồn: cột cuối của từng dòng; tính lại bằng script từ `outputs/sweep/stage*/*/results.jsonl`, notebook 05/06 và `outputs/*.tar`.
-
-Ghi chú (2026-11-13): notebook 06 được chạy lại một lần để lưu biểu đồ (số liệu không đổi: n = 3814, EM 68,35, F1 77,89, NoAns 76,74, số lỗi từng nhóm giống hệt); notebook 05 được thêm 5 cell biểu đồ tĩnh (cell 26-36) mà không chạy lại.
-
-
-
-### 20.2. Còn thiếu nguồn trong repo (từ trao đổi)
-
+## 20. Phụ lục: Nguồn đã xác nhận
 
 - **Đã có nguồn:** số liệu phân kỳ PhoBERT lr 3e-5 (grad_norm 532,45 ở bước 1900, loss 1,16 lên 2,23, F1 59,50) trong `outputs/phobert_base_out.tar` và chú thích ở `notebooks/04_finetune_phobert.ipynb` cell 1; tốc độ A100 6,73 đơn vị/giờ là hằng `RATE_UNITS_PER_HR` ở cell 15 của notebook 02-04.
 

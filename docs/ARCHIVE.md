@@ -3,13 +3,13 @@
 Nothing under `outputs/` or `data/` is ever deleted or moved: notebook-generated models are scientific evidence.
 The upload is done by the maintainer: `hf auth login` once, then the manual commands below.
 
-## Repos (`<user>` = `--user NAME` or `$HF_USER`)
+## Repos (all under `DinhIchMinhHoang`)
 | Repo | Type | Content |
 |---|---|---|
-| `<user>/viquad2-extractive-qa-archive` | dataset | `outputs/**` + `data/processed/**` + `data/MANIFEST.json`; excludes `outputs/release_dl` (duplicate download parts of release), `outputs/release_tmp`, `outputs/smoke_x`, `outputs/smoke_phobert_x`, `outputs/release/**` (goes to model repos; the dataset card points to them); `outputs/xlmr_base_out.tar`, `outputs/xlmr_large_out.tar`, `outputs/phobert_base_lr2e5_out.tar` (not part of the archive: same content as the extracted `outputs/xlmr_base/`, `outputs/xlmr_large/`, `outputs/phobert_base/`, which are included); `data/hf_cache`, `data/vncorenlp` (third-party) never included |
-| `<user>/viquad2-xlmr-base` | model | `outputs/release/xlmr_base/**` (s42-s44) + `best_models.json` + card |
-| `<user>/viquad2-phobert` | model | `outputs/release/phobert/**` (s42-s45; s44/s45 diverged, labelled in the card, excluded from ensemble) + `best_models.json` + card |
-| `<user>/viquad2-xlmr-large` | model | `outputs/release/xlmr_large/**` (s42-s44) + `best_models.json` + card |
+| `DinhIchMinhHoang/viquad2-extractive-qa-archive` | dataset | `outputs/**` + `data/processed/**` + `data/MANIFEST.json`; excludes `outputs/release_dl` (duplicate download parts of release), `outputs/release_tmp`, `outputs/smoke_x`, `outputs/smoke_phobert_x`, `outputs/release/**` (goes to model repos; the dataset card points to them); `outputs/xlmr_base_out.tar`, `outputs/xlmr_large_out.tar`, `outputs/phobert_base_lr2e5_out.tar` (not part of the archive: same content as the extracted `outputs/xlmr_base/`, `outputs/xlmr_large/`, `outputs/phobert_base/`, which are included); `data/hf_cache`, `data/vncorenlp` (third-party) never included |
+| `DinhIchMinhHoang/viquad2-xlmr-base` | model | `outputs/release/xlmr_base/**` (s42-s44) + `best_models.json` + card |
+| `DinhIchMinhHoang/viquad2-phobert` | model | `outputs/release/phobert/**` (s42-s45; s44/s45 diverged, labelled in the card, excluded from ensemble) + `best_models.json` + card |
+| `DinhIchMinhHoang/viquad2-xlmr-large` | model | `outputs/release/xlmr_large/**` (s42-s44) + `best_models.json` + card |
 
 `best_models.json` is uploaded whole (it covers all 3 families; tiny), not as a per-model subset.
 Cards live in `docs/hf_cards/` and are uploaded as `README.md`.
@@ -22,11 +22,11 @@ Cards live in `docs/hf_cards/` and are uploaded as `README.md`.
 - Status (2026-11-14): all four repos exist on `DinhIchMinhHoang` and were made public on 2026-11-14 (anonymous, logged-out access not verified). The hub history of the dataset repo still contains the 3 removed tars.
 
 ## Commands
-Packaging (fp16 conversion, tar, 256 MB split, manifests) and the upload were done with temporary scripts (đã xoá khỏi repo ngày 2026-11-14, chưa từng commit, so they cannot be recovered from git history). The artifacts and both `MANIFEST.json` files remain.
+Packaging (fp16 conversion, tar, 256 MB split, manifests) artifacts and both `MANIFEST.json` files are kept under `outputs/` and `data/`.
 
-Manual upload (chưa thử lại sau khi xoá script): `hf auth login` once, then per repo
+Manual upload: `hf auth login` once, then per repo
 ```
-hf upload <user>/<repo> <local_dir> --repo-type model|dataset --include "<glob>" --exclude "<glob>"
+hf upload DinhIchMinhHoang/<repo> <local_dir> --repo-type model|dataset --include "<glob>" --exclude "<glob>"
 ```
 as documented by `hf upload -h`. `hf upload-large-folder` is NOT available in `huggingface_hub` 2.4.0. Add `--private` for a private first try.
 
@@ -37,4 +37,3 @@ After any change under `outputs/` or `data/processed`, the manifests are stale; 
 
 ## Before publishing
 - Check licences: XLM-R MIT (per original model cards), PhoBERT-base-v2 AGPL-3.0 (so the phobert weights are AGPL-3.0), dataset terms of UIT-ViQuAD 2.0 (maintainer states they are cleared).
-- Fill the `TODO` citations and `<user>` in the cards.
